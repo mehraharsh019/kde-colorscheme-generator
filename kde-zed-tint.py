@@ -21,31 +21,40 @@ KDEGLOBALS      = Path.home() / ".config" / "kdeglobals"
 ZED_THEMES_DIR  = Path.home() / ".config" / "zed" / "themes"
 OUTPUT_THEME    = ZED_THEMES_DIR / "kde-tint.json"
 
-# ── Base dark palette (neutral — Adwaita / Material-ish, all in hex) ──────────
-# Surfaces are pure neutral greys (r == g == b) so the accent tint lands on a
-# clean base instead of muddying an already blue-tinted One Dark background.
-# These are the "fixed" values that won't be tinted.
+# ── Base dark palette — Adwaita/libadwaita neutrals ───────────────────────────
+# Surfaces are pure neutral grays (zero hue) sourced from libadwaita's own
+# default dark values:
+#   window_bg_color  #242424   view_bg_color    #1e1e1e
+#   headerbar_bg     #303030   popover/card     #383838
+#   dialog_bg        #383838
+# Using truly neutral grays means the tint mix() result shifts cleanly toward
+# the accent with no competing hue interference.
 BASE = {
-    "bg":           "#1e1e1e",   # Adwaita view background
-    "bg_alt":       "#242424",   # Adwaita window background
-    "bg_elevated":  "#2b2b2b",
-    "surface":      "#303030",   # Adwaita headerbar / sidebar
-    "overlay":      "#3a3a3a",
-    "fg":           "#b4b4b4",
-    "fg_muted":     "#787878",
-    "fg_subtle":    "#565656",
-    # syntax
-    "red":          "#e06c75",
-    "orange":       "#d19a66",
-    "yellow":       "#e5c07b",
-    "green":        "#98c379",
-    "cyan":         "#56b6c2",
-    "blue":         "#61afef",
-    "purple":       "#c678dd",
-    "comment":      "#666666",
+    # Surfaces — pure neutral, libadwaita-sourced
+    "bg":           "#242424",   # window_bg_color
+    "bg_alt":       "#2d2d2d",   # midpoint between window and headerbar
+    "bg_elevated":  "#303030",   # headerbar_bg_color
+    "surface":      "#383838",   # popover / card / dialog
+    "overlay":      "#404040",   # slightly lighter for hover targets
+    # Text — libadwaita dark fg is #ffffff; we use a slightly dimmed white
+    # so it doesn't look harsh while still being high-contrast
+    "fg":           "#dedee3",   # same as reference JSON (GNOME slightly-warm white)
+    "fg_muted":     "#a9a9b0",
+    "fg_subtle":    "#68686f",
+    # Syntax — GNOME palette colors (from libadwaita's named palette).
+    # These are the standalone/foreground variants designed for use on dark bg.
+    # Ref: https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/named-colors.html
+    "red":          "#ff7b7b",   # red_1 (error-ish, bright enough on dark)
+    "orange":       "#ffa348",   # orange_2
+    "yellow":       "#f6c86e",   # yellow_2
+    "green":        "#b8d98a",   # custom warm green (readable on dark, not GNOME's saturated green)
+    "cyan":         "#67d5d8",   # blue_1 shifted toward teal
+    "blue":         "#79c8f2",   # blue_1 (light, readable)
+    "purple":       "#c58af9",   # purple_1
+    "comment":      "#85858c",   # neutral mid-gray, no hue
 }
 
-TINT_STRENGTH = 0.075   # 7.5 % — same ratio used by adw-tint-kde
+TINT_STRENGTH = 0.10   # 7.5 % — same ratio used by adw-tint-kde
 
 
 # ── Color helpers ──────────────────────────────────────────────────────────────
@@ -382,51 +391,64 @@ def build_theme(accent: str) -> dict:
                     "link_text.hover":               lighten(accent, 0.1),
 
                     # ── Syntax ─────────────────────────────────────────────
+                    # Color roles follow the Adwaita/GNOME convention used in
+                    # the reference JSON (adwaita-tint-kde-zed.json):
+                    #   keywords/functions → blue (accent-adjacent)
+                    #   constants/numbers  → purple
+                    #   strings            → green
+                    #   types/constructors → cyan (blue_1 teal variant)
+                    #   properties         → purple (lighter)
+                    #   variables          → near-fg (almost white, not a color)
+                    #   operators/punct    → fg_muted neutral gray
+                    #   tags (HTML/JSX)    → blue (same as keywords)
                     "syntax": {
-                        "attribute":     {"color": orange,                "font_style": None, "font_weight": None},
-                        "boolean":       {"color": orange,                "font_style": None, "font_weight": None},
+                        "attribute":     {"color": purple,                "font_style": None, "font_weight": None},
+                        "boolean":       {"color": purple,                "font_style": None, "font_weight": None},
                         "comment":       {"color": BASE["comment"],       "font_style": "italic", "font_weight": None},
                         "comment.doc":   {"color": lighten(BASE["comment"], 0.08), "font_style": "italic", "font_weight": None},
-                        "constant":      {"color": orange,                "font_style": None, "font_weight": None},
-                        "constructor":   {"color": blue,                  "font_style": None, "font_weight": None},
+                        "constant":      {"color": purple,                "font_style": None, "font_weight": None},
+                        "constructor":   {"color": cyan,                  "font_style": None, "font_weight": None},
                         "embedded":      {"color": BASE["fg"],            "font_style": None, "font_weight": None},
                         "emphasis":      {"color": BASE["fg"],            "font_style": "italic", "font_weight": None},
                         "emphasis.strong": {"color": BASE["fg"],          "font_style": None, "font_weight": 700},
-                        "enum":          {"color": yellow,                "font_style": None, "font_weight": None},
+                        "enum":          {"color": cyan,                  "font_style": None, "font_weight": None},
                         "function":      {"color": blue,                  "font_style": None, "font_weight": None},
-                        "function.builtin": {"color": cyan,               "font_style": None, "font_weight": None},
+                        "function.builtin": {"color": blue,               "font_style": None, "font_weight": None},
                         "function.definition": {"color": blue,            "font_style": None, "font_weight": None},
                         "hint":          {"color": BASE["fg_muted"],      "font_style": None, "font_weight": None},
-                        "keyword":       {"color": purple,                "font_style": None, "font_weight": None},
-                        "label":         {"color": red,                   "font_style": None, "font_weight": None},
+                        "keyword":       {"color": blue,                  "font_style": None, "font_weight": None},
+                        "keyword.control": {"color": blue,                "font_style": None, "font_weight": None},
+                        "keyword.operator": {"color": blue,               "font_style": None, "font_weight": None},
+                        "label":         {"color": blue,                  "font_style": None, "font_weight": None},
                         "link_text":     {"color": accent,                "font_style": None, "font_weight": None},
                         "link_uri":      {"color": green,                 "font_style": None, "font_weight": None},
-                        "number":        {"color": orange,                "font_style": None, "font_weight": None},
-                        "operator":      {"color": BASE["fg"],            "font_style": None, "font_weight": None},
+                        "number":        {"color": purple,                "font_style": None, "font_weight": None},
+                        "operator":      {"color": BASE["fg_muted"],      "font_style": None, "font_weight": None},
                         "predictive":    {"color": BASE["fg_subtle"],     "font_style": "italic", "font_weight": None},
-                        "preproc":       {"color": purple,                "font_style": None, "font_weight": None},
+                        "preproc":       {"color": blue,                  "font_style": None, "font_weight": None},
                         "primary":       {"color": BASE["fg"],            "font_style": None, "font_weight": None},
-                        "property":      {"color": red,                   "font_style": None, "font_weight": None},
+                        "property":      {"color": purple,                "font_style": None, "font_weight": None},
                         "punctuation":   {"color": BASE["fg_muted"],      "font_style": None, "font_weight": None},
                         "punctuation.bracket": {"color": BASE["fg_muted"],"font_style": None, "font_weight": None},
                         "punctuation.delimiter": {"color": BASE["fg_muted"],"font_style": None, "font_weight": None},
                         "punctuation.list_marker": {"color": accent,      "font_style": None, "font_weight": None},
                         "punctuation.special": {"color": cyan,            "font_style": None, "font_weight": None},
                         "string":        {"color": green,                 "font_style": None, "font_weight": None},
-                        "string.escape": {"color": cyan,                  "font_style": None, "font_weight": None},
-                        "string.regex":  {"color": cyan,                  "font_style": None, "font_weight": None},
-                        "string.special": {"color": cyan,                 "font_style": None, "font_weight": None},
+                        "string.escape": {"color": orange,                "font_style": None, "font_weight": None},
+                        "string.regex":  {"color": orange,                "font_style": None, "font_weight": None},
+                        "string.special": {"color": orange,               "font_style": None, "font_weight": None},
                         "string.special.symbol": {"color": green,         "font_style": None, "font_weight": None},
-                        "tag":           {"color": red,                   "font_style": None, "font_weight": None},
+                        "tag":           {"color": blue,                  "font_style": None, "font_weight": None},
                         "text.literal":  {"color": green,                 "font_style": None, "font_weight": None},
                         "title":         {"color": accent,                "font_style": None, "font_weight": 700},
-                        "type":          {"color": yellow,                "font_style": None, "font_weight": None},
-                        "type.builtin":  {"color": yellow,                "font_style": None, "font_weight": None},
-                        "type.interface": {"color": yellow,               "font_style": "italic", "font_weight": None},
-                        "type.super":    {"color": yellow,                "font_style": None, "font_weight": None},
-                        "variable":      {"color": red,                   "font_style": None, "font_weight": None},
-                        "variable.special": {"color": orange,             "font_style": "italic", "font_weight": None},
+                        "type":          {"color": cyan,                  "font_style": None, "font_weight": None},
+                        "type.builtin":  {"color": cyan,                  "font_style": None, "font_weight": None},
+                        "type.interface": {"color": cyan,                 "font_style": "italic", "font_weight": None},
+                        "type.super":    {"color": cyan,                  "font_style": None, "font_weight": None},
+                        "variable":      {"color": BASE["fg"],            "font_style": None, "font_weight": None},
+                        "variable.special": {"color": red,                "font_style": "italic", "font_weight": None},
                         "variant":       {"color": accent,                "font_style": None, "font_weight": None},
+                        "namespace":     {"color": cyan,                  "font_style": None, "font_weight": None},
                     },
                 },
             }
