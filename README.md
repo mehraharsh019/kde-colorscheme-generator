@@ -1,113 +1,104 @@
-# kde-zed-tint
+# kde-tint
 
-A Zed editor theme that **tints its surfaces with your KDE Plasma accent color** — and regenerates automatically when the wallpaper changes your accent.
+A **matugen-inspired theme engine** powered by **KDE Plasma's active color scheme & accent color**.
 
-Inspired by [adw-tint-kde](https://github.com/n3thshan/adw-tint-kde), which does the same for libadwaita GTK4 apps.
+Whenever you change your wallpaper (with *Accent color from wallpaper*), pick a new accent color, or switch Plasma color schemes (e.g. Breeze Light ↔ Breeze Dark), `kde-tint` regenerates a full color palette and renders any number of application theme templates from a single `config.toml`.
+
+Works with **any application** that supports a custom theme or config file (Zed, Kitty, Alacritty, Waybar, Neovim, Hyprland, Fuzzel, etc.).
 
 ---
 
 ## How it works
 
-KDE Plasma 6 writes the current accent color to `~/.config/kdeglobals` under
-`[General] AccentColor = r,g,b` whenever you change wallpaper (with *Accent color from wallpaper* on) or pick a custom color.
-
-`kde-zed-tint.py` reads that value, mixes a 7.5% tint into all surface/background colors — the same ratio used by adw-tint-kde — and writes a valid Zed theme JSON to `~/.config/zed/themes/kde-tint.json`.
-
-In `--watch` mode it listens for `kdeglobals` changes via `inotifywait` (or polls every 2 s) and rewrites the theme file on every accent change.
-
-> **Zed limitation:** unlike GTK4 which can inject CSS variables at runtime, Zed themes are static JSON. The workaround is regenerating the file — Zed hot-reloads themes from disk, so the change is nearly instant.
-
----
-
-## Requirements
-
-- Python 3.10+
-- Zed editor
-- KDE Plasma 6 (works on Plasma 5 too, via the kdeglobals fallback)
-- `inotify-tools` for instant file-change detection (optional, falls back to polling)
-
-```bash
-# Arch
-sudo pacman -S inotify-tools
-
-# Fedora
-sudo dnf install inotify-tools
-
-# Ubuntu/Debian
-sudo apt install inotify-tools
-```
+1. **KDE Plasma Reader (`kdeglobals`)** — Reads `[General] AccentColor`, `ColorScheme`, and all `[Colors:*]` sections (`Window`, `View`, `Button`, `Header`, `Selection`, `Tooltip`, `Complementary`).
+2. **Palette Generator** — Builds a unified palette containing:
+   - **Matugen / Material-style tokens**: `primary`, `on_primary`, `primary_container`, `secondary`, `tertiary`, `surface`, `surface_container_*`, `on_surface`, `outline`, `error`, `warning`, `success`, etc.
+   - **Tinted-neutral & terminal/editor tokens**: `tinted_bg`, `tinted_bg_alt`, `tinted_bg_elevated`, `tinted_surface`, `tinted_overlay`, `fg`, `fg_muted`, `red`, `green`, `blue`, etc.
+   - **Direct KDE Plasma tokens**: `kde_accent`, `kde_window_bg`, `kde_view_bg`, `kde_selection_bg`, `kde_positive`, `kde_negative`, etc.
+3. **Template Engine** — Reads each template's `input_path`, substitutes `{{...}}` placeholders and filters, writes `output_path`, and optionally runs `post_hook`.
+4. **Watcher Hook (`kde-tint watch`)** — Watches `~/.config/kdeglobals` via `inotifywait` (or 2s polling fallback) and automatically updates all configured themes whenever KDE Plasma colors change.
 
 ---
 
-## Install
+## Installation
 
+### Option 1: Standalone installer (no pip needed, Python 3.11+)
 ```bash
-git clone https://github.com/yourname/kde-zed-tint
-cd kde-zed-tint
 chmod +x install.sh
 ./install.sh
 ```
 
-Then in Zed: **Cmd/Ctrl+Shift+P → Theme Selector → KDE Tint Dark**.
-
----
-
-## Manual use
-
+### Option 2: Editable / pipx install
 ```bash
-# Generate once with your current KDE accent
-~/.local/bin/kde-zed-tint.py
+pip install -e .
+kde-tint init
+kde-tint apply
+```
 
-# Watch for changes (run in background / via autostart)
-~/.local/bin/kde-zed-tint.py --watch
-
-# Override with a specific hex color (no KDE needed)
-~/.local/bin/kde-zed-tint.py --accent "#e06c75"
+Optional for instant file watching (instead of 2s polling):
+```bash
+# Arch: sudo pacman -S inotify-tools
+# Fedora: sudo dnf install inotify-tools
+# Ubuntu/Debian: sudo apt install inotify-tools
 ```
 
 ---
 
-## What gets tinted
+## Configuration (`~/.config/kde-tint/config.toml`)
 
-| Color role | Treatment |
-|---|---|
-| All background/surface/panel colors | 7.5% accent tint (linear mix) |
-| Active line highlight | 6% accent alpha overlay |
-| Cursor | Full accent color |
-| Selection | 22% accent alpha |
-| Active line number | Full accent color |
-| Borders (focused, selected) | 50% accent alpha |
-| Syntax colors (keywords, strings, etc.) | Untouched — keeps readability |
-| Status/diagnostic colors (red/yellow/green) | Untouched — keeps semantics |
+```toml
+[config]
+mode = "auto"         # "auto" (from KDE), "dark", or "light"
+tint_strength = 0.08  # 0.0..1.0 accent mix into neutral surfaces
+debounce_ms = 250
 
----
+[templates.zed]
+input_path = "~/.config/kde-tint/templates/zed-kde-tint.json.tpl"
+output_path = "~/.config/zed/themes/kde-tint.json"
 
-## Uninstall
-
-```bash
-# Remove theme
-rm ~/.config/zed/themes/kde-tint.json
-
-# Stop and remove service
-systemctl --user disable --now kde-zed-tint.service
-rm ~/.config/systemd/user/kde-zed-tint.service
-
-# Or remove autostart entry
-rm ~/.config/autostart/kde-zed-tint-autostart.desktop
-
-# Remove script
-rm ~/.local/bin/kde-zed-tint.py
+[templates.kitty]
+input_path = "~/.config/kde-tint/templates/kitty.conf.tpl"
+output_path = "~/.config/kitty/themes/kde-tint.conf"
+post_hook = "pkill -SIGUSR1 kitty || true"
 ```
 
+Per-template `mode` and `tint_strength` can override `[config]`.
+
 ---
 
-## Customization
+## Template Syntax
 
-Edit `TINT_STRENGTH` at the top of `kde-zed-tint.py` (default `0.075`).
-Higher = more colorful surfaces, lower = subtler tint.
+### Variables & Formats
+Every color supports matugen-style dot access:
+- `{{colors.primary.hex}}` → `#5f6eaf` (also `{{colors.primary.default.hex}}`)
+- `{{colors.primary.hex_stripped}}` → `5f6eaf`
+- `{{colors.primary.hex_alpha}}` → `#5f6eafff`
+- `{{colors.primary.rgb}}` → `rgb(95, 110, 175)`
+- `{{colors.primary.rgba}}` → `rgba(95, 110, 175, 1)`
+- `{{colors.primary.rgb_comma}}` → `95, 110, 175`
+- `{{colors.primary.hsl}}` → `hsl(229, 33%, 53%)`
 
-```python
-TINT_STRENGTH = 0.075   # 7.5% — same as adw-tint-kde
-TINT_STRENGTH = 0.12    # slightly more visible
-TINT_STRENGTH = 0.05    # very subtle
+Shortcuts & metadata: `{{accent}}`, `{{bg}}`, `{{fg}}`, `{{mode}}`, `{{is_dark}}`.
+
+### Filters
+Chain filters with `|`:
+- `{{colors.primary | alpha: 0.22}}` → `#5f6eaf38`
+- `{{colors.primary | rgba: 0.5}}` → `rgba(95, 110, 175, 0.5)`
+- `{{colors.red | lighten: 0.1}}`
+- `{{colors.primary | darken: 0.15}}`
+- `{{colors.tinted_bg | mix: #ffffff, 0.05}}`
+- `{{colors.primary | strip_hash | upper}}`
+
+---
+
+## CLI Commands
+
+```bash
+kde-tint init                 # Create ~/.config/kde-tint/config.toml & templates
+kde-tint palette              # Print all generated color tokens from KDE Plasma
+kde-tint palette --json       # Output palette as JSON
+kde-tint apply                # Render all configured templates once
+kde-tint apply --dry-run      # Preview without writing files
+kde-tint apply --accent "#e06c75" --mode dark
+kde-tint watch                # Watch kdeglobals and auto-update on changes
 ```

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kde-tint"
+version = "0.1.0"
+description = "Matugen-inspired theme engine powered by KDE Plasma colors"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+kde-tint = "kde_tint.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kde_tint*"]

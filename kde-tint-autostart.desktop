@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=kde-tint
+Comment=Regenerate app themes when KDE Plasma colors change
+Exec=kde-tint watch
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,14 @@
+[Unit]
+Description=kde-tint — regenerate app themes on KDE Plasma color scheme change
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/.local/bin/kde-tint watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

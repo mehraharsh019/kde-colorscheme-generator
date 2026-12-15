@@ -1,0 +1,46 @@
+# kde-tint configuration (matugen-inspired, powered by KDE Plasma colors)
+
+[config]
+# "auto" detects dark/light from your active KDE Plasma color scheme,
+# or force "dark" / "light".
+mode = "auto"
+
+# How strongly KDE's accent color tints neutral surfaces (0.0 to 1.0).
+tint_strength = 0.08
+
+# Debounce interval (ms) when watching kdeglobals for Plasma theme changes.
+debounce_ms = 250
+
+# Optional: override path to kdeglobals
+# kdeglobals_path = "~/.config/kdeglobals"
+
+# ── Templates ────────────────────────────────────────────────────────────────
+# Add as many [templates.<name>] blocks as you want.
+# Each template reads `input_path`, substitutes {{...}} variables, and writes `output_path`.
+
+[templates.zed]
+input_path = "~/.config/kde-tint/templates/zed-kde-tint.json.tpl"
+output_path = "~/.config/zed/themes/kde-tint.json"
+# mode = "dark"  # uncomment to always keep Zed in dark mode even on light Plasma themes
+
+# Example: Konsole (auto-switches light/dark with KDE Plasma)
+# [templates.konsole]
+# input_path = "~/.config/kde-tint/templates/konsole.colorscheme.tpl"
+# output_path = "~/.local/share/konsole/KDE-Tint.colorscheme"
+
+# Example: Kitty terminal (uncomment to enable)
+# [templates.kitty]
+# input_path = "~/.config/kde-tint/templates/kitty.conf.tpl"
+# output_path = "~/.config/kitty/themes/kde-tint.conf"
+# post_hook = "pkill -SIGUSR1 kitty || true"
+
+# Example: Alacritty (uncomment to enable)
+# [templates.alacritty]
+# input_path = "~/.config/kde-tint/templates/alacritty.toml.tpl"
+# output_path = "~/.config/alacritty/kde-tint.toml"
+
+# Example: Waybar / GTK CSS (uncomment to enable)
+# [templates.waybar]
+# input_path = "~/.config/kde-tint/templates/waybar.css.tpl"
+# output_path = "~/.config/waybar/colors.css"
+# post_hook = "pkill -SIGUSR2 waybar || true"
