@@ -44,3 +44,9 @@ post_hook = "pkill -SIGUSR1 kitty || true"
 # input_path = "~/.config/kde-tint/templates/waybar.css.tpl"
 # output_path = "~/.config/waybar/colors.css"
 # post_hook = "pkill -SIGUSR2 waybar || true"
+
+# VS Code
+# Local extension manifest is created by install.sh at ~/.vscode/extensions/kde-tint-theme/package.json
+[templates.vscode]
+input_path = "~/.config/kde-tint/templates/vscode-theme.json.tpl"
+output_path = "~/.vscode/extensions/kde-tint-theme/themes/kde-tint-color-theme.json"

@@ -26,6 +26,34 @@ echo "    Launcher → $LOCAL_BIN/kde-tint"
 # 2. Initialize default config & templates if not already present
 "$LOCAL_BIN/kde-tint" init
 
+# 2b. Set up local VS Code theme extension manifest
+VSCODE_EXT_DIR="$HOME/.vscode/extensions/kde-tint-theme"
+if [ -d "$HOME/.vscode" ] || command -v code > /dev/null 2>&1; then
+    mkdir -p "$VSCODE_EXT_DIR/themes"
+    if [ ! -f "$VSCODE_EXT_DIR/package.json" ]; then
+        cat > "$VSCODE_EXT_DIR/package.json" << 'EOF'
+{
+  "name": "kde-tint-theme",
+  "displayName": "KDE Tint",
+  "publisher": "kde-tint",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.70.0" },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      {
+        "label": "KDE Tint",
+        "uiTheme": "vs-dark",
+        "path": "./themes/kde-tint-color-theme.json"
+      }
+    ]
+  }
+}
+EOF
+        echo "    VS Code extension manifest → $VSCODE_EXT_DIR/package.json"
+    fi
+fi
+
 # 3. Run once immediately to generate themes
 echo "    Generating initial themes…"
 "$LOCAL_BIN/kde-tint" apply
