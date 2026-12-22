@@ -77,12 +77,31 @@ def build_palette(
     neutrals = _DARK_NEUTRALS if is_dark else _LIGHT_NEUTRALS
     syntax = _DARK_SYNTAX if is_dark else _LIGHT_SYNTAX
 
-    # Tinted neutral surfaces (preserves kde-zed-tint signature look)
-    tinted_bg = neutrals["bg"].mix(accent, tint_strength)
-    tinted_bg_alt = neutrals["bg_alt"].mix(accent, tint_strength)
-    tinted_bg_elevated = neutrals["bg_elevated"].mix(accent, tint_strength)
-    tinted_surface = neutrals["surface"].mix(accent, tint_strength)
-    tinted_overlay = neutrals["overlay"].mix(accent, tint_strength)
+    # Use exact colors from the active KDE color scheme (no accent tinting)
+    win_bg = kde.window.background_normal or neutrals["bg"]
+    win_bg_alt = kde.window.background_alternate or neutrals["bg_alt"]
+    win_fg = kde.window.foreground_normal or neutrals["fg"]
+    view_bg = kde.view.background_normal or win_bg
+    view_bg_alt = kde.view.background_alternate or win_bg_alt
+    view_fg = kde.view.foreground_normal or win_fg
+    btn_bg = kde.button.background_normal or win_bg_alt
+    btn_fg = kde.button.foreground_normal or win_fg
+    hdr_bg = kde.header.background_normal or win_bg_alt
+    hdr_fg = kde.header.foreground_normal or win_fg
+    tip_bg = kde.tooltip.background_normal or view_bg
+    tip_fg = kde.tooltip.foreground_normal or win_fg
+    comp_bg = kde.complementary.background_normal or win_bg_alt
+    comp_fg = kde.complementary.foreground_normal or win_fg
+
+    tinted_bg = win_bg
+    tinted_bg_alt = win_bg_alt
+    tinted_bg_elevated = hdr_bg
+    tinted_surface = view_bg
+    tinted_overlay = btn_bg
+    fg_main = win_fg
+    fg_muted = kde.window.foreground_inactive or neutrals["fg_muted"]
+    fg_subtle = kde.view.foreground_inactive or fg_muted
+    comment_fg = fg_muted
 
     # Derived Material/Matugen-style semantic tokens
     primary = accent
@@ -128,23 +147,9 @@ def build_palette(
     success = kde.window.foreground_positive or syntax["green"]
     info = kde.window.foreground_link or syntax["blue"]
 
-    # Direct KDE colors (with safe fallbacks)
-    win_bg = kde.window.background_normal or tinted_bg
-    win_bg_alt = kde.window.background_alternate or tinted_bg_alt
-    win_fg = kde.window.foreground_normal or neutrals["fg"]
-    view_bg = kde.view.background_normal or tinted_bg
-    view_bg_alt = kde.view.background_alternate or tinted_bg_alt
-    view_fg = kde.view.foreground_normal or neutrals["fg"]
-    btn_bg = kde.button.background_normal or tinted_bg_elevated
-    btn_fg = kde.button.foreground_normal or neutrals["fg"]
-    hdr_bg = kde.header.background_normal or tinted_bg_elevated
-    hdr_fg = kde.header.foreground_normal or neutrals["fg"]
+    # Direct KDE selection colors (with safe fallbacks)
     sel_bg = kde.selection.background_normal or primary.with_alpha(0.25)
     sel_fg = kde.selection.foreground_normal or primary.on_color()
-    tip_bg = kde.tooltip.background_normal or tinted_surface
-    tip_fg = kde.tooltip.foreground_normal or neutrals["fg"]
-    comp_bg = kde.complementary.background_normal or tinted_bg_alt
-    comp_fg = kde.complementary.foreground_normal or neutrals["fg"]
 
     colors: dict[str, Color] = {
         # Material / Matugen semantic tokens
@@ -164,7 +169,7 @@ def build_palette(
         "tertiary_container": tertiary_container,
         "on_tertiary_container": tertiary_container.on_color(),
         "background": tinted_bg,
-        "on_background": neutrals["fg"],
+        "on_background": fg_main,
         "surface": tinted_bg,
         "surface_dim": surface_dim,
         "surface_bright": surface_bright,
@@ -173,9 +178,9 @@ def build_palette(
         "surface_container": surface_container,
         "surface_container_high": surface_container_high,
         "surface_container_highest": surface_container_highest,
-        "on_surface": neutrals["fg"],
-        "on_surface_variant": neutrals["fg_muted"],
-        "on_surface_subtle": neutrals["fg_subtle"],
+        "on_surface": fg_main,
+        "on_surface_variant": fg_muted,
+        "on_surface_subtle": fg_subtle,
         "outline": outline,
         "outline_variant": outline_variant,
         "inverse_surface": inverse_surface,
@@ -197,14 +202,14 @@ def build_palette(
         "tinted_bg_elevated": tinted_bg_elevated,
         "tinted_surface": tinted_surface,
         "tinted_overlay": tinted_overlay,
-        "ansi_black": tinted_surface if is_dark else Color.from_hex("#1c1c22"),
-        "ansi_bright_black": Color.from_hex("#787885") if is_dark else Color.from_hex("#555562"),
-        "ansi_white": neutrals["fg"] if is_dark else Color.from_hex("#2e2e36"),
+        "ansi_black": tinted_surface if is_dark else Color.from_hex("#555562"),
+        "ansi_bright_black": Color.from_hex("#787885") if is_dark else Color.from_hex("#6e6e7a"),
+        "ansi_white": fg_main if is_dark else Color.from_hex("#1c1c22"),
         "ansi_bright_white": Color.from_hex("#ffffff") if is_dark else Color.from_hex("#141418"),
-        "fg": neutrals["fg"],
-        "fg_muted": neutrals["fg_muted"],
-        "fg_subtle": neutrals["fg_subtle"],
-        "comment": neutrals["comment"],
+        "fg": fg_main,
+        "fg_muted": fg_muted,
+        "fg_subtle": fg_subtle,
+        "comment": comment_fg,
         "selection": primary.with_alpha(0.22),
         "line_highlight": primary.with_alpha(0.06),
         "cursor": primary,
@@ -257,5 +262,5 @@ def build_palette(
         # Top-level shortcuts
         "accent": primary,
         "bg": tinted_bg,
-        "fg": neutrals["fg"],
+        "fg": fg_main,
     }

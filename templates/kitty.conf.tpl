@@ -15,8 +15,8 @@ active_tab_background {{colors.primary.hex}}
 inactive_tab_foreground {{colors.fg_muted.hex}}
 inactive_tab_background {{colors.tinted_bg_alt.hex}}
 
-color0  {{colors.tinted_surface.hex}}
-color8  {{colors.tinted_overlay.hex}}
+color0  {{colors.ansi_black.hex}}
+color8  {{colors.ansi_bright_black.hex}}
 color1  {{colors.red.hex}}
 color9  {{colors.red | lighten: 0.1}}
 color2  {{colors.green.hex}}
@@ -29,5 +29,5 @@ color5  {{colors.purple.hex}}
 color13 {{colors.purple | lighten: 0.1}}
 color6  {{colors.cyan.hex}}
 color14 {{colors.cyan | lighten: 0.1}}
-color7  {{colors.fg.hex}}
-color15 #ffffff
+color7  {{colors.ansi_white.hex}}
+color15 {{colors.ansi_bright_white.hex}}

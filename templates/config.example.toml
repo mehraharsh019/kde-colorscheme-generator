@@ -28,11 +28,11 @@ output_path = "~/.config/zed/themes/kde-tint.json"
 # input_path = "~/.config/kde-tint/templates/konsole.colorscheme.tpl"
 # output_path = "~/.local/share/konsole/KDE-Tint.colorscheme"
 
-# Example: Kitty terminal (uncomment to enable)
-# [templates.kitty]
-# input_path = "~/.config/kde-tint/templates/kitty.conf.tpl"
-# output_path = "~/.config/kitty/themes/kde-tint.conf"
-# post_hook = "pkill -SIGUSR1 kitty || true"
+# Kitty terminal
+[templates.kitty]
+input_path = "~/.config/kde-tint/templates/kitty.conf.tpl"
+output_path = "~/.config/kitty/themes/kde-tint.conf"
+post_hook = "pkill -SIGUSR1 kitty || true"
 
 # Example: Alacritty (uncomment to enable)
 # [templates.alacritty]
